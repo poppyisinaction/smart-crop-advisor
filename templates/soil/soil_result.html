@@ -1,0 +1,207 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Soil Health Report: {{ analysis.sample_name }} - Smart Crop Advisor AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-bold mb-1">
+        <i class="fa-solid fa-flask me-1"></i> Soil Diagnostic Report
+      </span>
+      <h3 class="fw-bold mb-0">{{ analysis.sample_name }}</h3>
+      <small class="text-muted">{{ analysis.get_soil_type_display }} • {{ analysis.created_at|date:"M d, Y - H:i" }} UTC</small>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-print me-1"></i> Print Report
+      </button>
+      <a href="{% url 'soil:analyze' %}" class="btn btn-brand btn-sm">
+        <i class="fa-solid fa-plus me-1"></i> Analyze Another Sample
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Left Column: Score Dial & Nutrient Statuses -->
+    <div class="col-lg-5">
+      <!-- Soil Health Index Card -->
+      <div class="card card-custom p-4 text-center mb-4 shadow">
+        <span class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Composite Soil Fertility Index</span>
+        
+        <div class="dial-container my-3">
+          <div class="dial-circle" style="--percentage: {{ analysis.soil_health_score }}%; width: 140px; height: 140px;">
+            <div class="dial-inner" style="width: 112px; height: 112px;">
+              <span class="display-6 fw-bold text-primary">{{ analysis.soil_health_score }}</span>
+              <span class="text-muted" style="font-size: 0.72rem;">out of 100</span>
+            </div>
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-1">{{ analysis.health_grade }}</h5>
+        <p class="small text-muted mb-0">Based on weighted macro-nutrient availability, reaction pH buffering, and organic carbon saturation.</p>
+      </div>
+
+      <!-- Individual Nutrient Indicators -->
+      <div class="card card-custom p-4">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-bars-progress text-primary"></i>
+          <span>Nutrient Availability Status</span>
+        </h6>
+
+        <div class="d-flex flex-column gap-3 small">
+          <div class="p-2 rounded bg-body border d-flex justify-content-between align-items-center">
+            <div>
+              <strong class="d-block">Nitrogen (N)</strong>
+              <small class="text-muted">{{ analysis.nitrogen }} kg/ha</small>
+            </div>
+            <span class="badge {% if 'Optimal' in analysis.nitrogen_status %}bg-success{% elif 'Deficient' in analysis.nitrogen_status %}bg-danger{% else %}bg-warning{% endif %} px-2 py-1">
+              {{ analysis.nitrogen_status }}
+            </span>
+          </div>
+
+          <div class="p-2 rounded bg-body border d-flex justify-content-between align-items-center">
+            <div>
+              <strong class="d-block">Phosphorus (P)</strong>
+              <small class="text-muted">{{ analysis.phosphorus }} kg/ha</small>
+            </div>
+            <span class="badge {% if 'Optimal' in analysis.phosphorus_status %}bg-success{% elif 'Deficient' in analysis.phosphorus_status %}bg-danger{% else %}bg-warning{% endif %} px-2 py-1">
+              {{ analysis.phosphorus_status }}
+            </span>
+          </div>
+
+          <div class="p-2 rounded bg-body border d-flex justify-content-between align-items-center">
+            <div>
+              <strong class="d-block">Potassium (K)</strong>
+              <small class="text-muted">{{ analysis.potassium }} kg/ha</small>
+            </div>
+            <span class="badge {% if 'Optimal' in analysis.potassium_status %}bg-success{% elif 'Deficient' in analysis.potassium_status %}bg-danger{% else %}bg-warning{% endif %} px-2 py-1">
+              {{ analysis.potassium_status }}
+            </span>
+          </div>
+
+          <div class="p-2 rounded bg-body border d-flex justify-content-between align-items-center">
+            <div>
+              <strong class="d-block">Soil pH Reaction</strong>
+              <small class="text-muted">Value: {{ analysis.ph }}</small>
+            </div>
+            <span class="badge {% if 'Neutral' in analysis.ph_status %}bg-success{% else %}bg-warning{% endif %} px-2 py-1">
+              {{ analysis.ph_status }}
+            </span>
+          </div>
+
+          <div class="p-2 rounded bg-body border d-flex justify-content-between align-items-center">
+            <div>
+              <strong class="d-block">Organic Carbon (SOC)</strong>
+              <small class="text-muted">{{ analysis.organic_carbon }}%</small>
+            </div>
+            <span class="badge {% if 'High' in analysis.organic_matter_status %}bg-success{% elif 'Low' in analysis.organic_matter_status %}bg-danger{% else %}bg-warning{% endif %} px-2 py-1">
+              {{ analysis.organic_matter_status }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Chart.js Visualizations & Improvement Plans -->
+    <div class="col-lg-7">
+      <!-- Chart.js Visualization Card -->
+      <div class="card card-custom p-4 mb-4">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-chart-radar text-primary"></i>
+          <span>Nutrient Balance Radar vs Benchmark Target</span>
+        </h6>
+        <div style="position: relative; height: 280px; width: 100%;">
+          <canvas id="soilRadarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Actionable Corrective Recommendations -->
+      <div class="card card-custom p-4">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2 text-success">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Corrective Soil Amendment Plan</span>
+        </h6>
+
+        <div class="d-flex flex-column gap-3">
+          {% for rec in analysis.recommendations %}
+            <div class="p-3 rounded-3 border bg-body-tertiary">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong class="text-main small">{{ rec.category }}</strong>
+                <span class="badge {% if rec.urgency == 'High' %}bg-danger{% elif rec.urgency == 'Medium' %}bg-warning text-dark{% else %}bg-info{% endif %} rounded-pill">
+                  {{ rec.urgency }} Priority
+                </span>
+              </div>
+              <p class="small text-muted mb-0 leading-relaxed">{{ rec.action }}</p>
+            </div>
+          {% empty %}
+            <p class="text-muted small">No immediate amendments required. Soil is balanced.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const ctx = document.getElementById('soilRadarChart');
+  if (ctx) {
+    const rawActual = {{ chart_data.actual|safe }};
+    const rawBenchmark = {{ chart_data.benchmark|safe }};
+    const labels = {{ chart_data.labels|safe }};
+
+    new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Your Sample (%)',
+            data: rawActual,
+            backgroundColor: 'rgba(45, 106, 79, 0.25)',
+            borderColor: '#2d6a4f',
+            borderWidth: 2,
+            pointBackgroundColor: '#2d6a4f',
+            pointBorderColor: '#fff',
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: '#2d6a4f'
+          },
+          {
+            label: 'Target Benchmark (100%)',
+            data: rawBenchmark,
+            backgroundColor: 'rgba(82, 183, 136, 0.08)',
+            borderColor: '#52b788',
+            borderWidth: 1.5,
+            borderDash: [5, 5],
+            pointBackgroundColor: '#52b788'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            angleLines: { color: 'rgba(100, 116, 139, 0.2)' },
+            grid: { color: 'rgba(100, 116, 139, 0.2)' },
+            suggestedMin: 0,
+            suggestedMax: 100,
+            ticks: { stepSize: 20, display: false }
+          }
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { boxWidth: 14, font: { size: 12, family: 'Inter' } }
+          }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Agricultural Knowledge Hub & Best Practices - Smart Crop Advisor AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center max-w-700 mx-auto mb-5">
+    <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-bold mb-2">Agronomic Education</span>
+    <h2 class="display-6 fw-bold">Agricultural Knowledge Hub</h2>
+    <p class="text-muted">
+      Expert agronomy guides, scientific soil conditioning techniques, and integrated pest management practices.
+    </p>
+
+    <!-- Search and Categories -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+      <a href="{% url 'dashboard:knowledge_list' %}" class="btn btn-sm {% if not current_category %}btn-brand{% else %}btn-outline-secondary{% endif %}">
+        All Articles
+      </a>
+      {% for cat_val, cat_label in categories %}
+        <a href="?category={{ cat_val }}" class="btn btn-sm {% if current_category == cat_val %}btn-brand{% else %}btn-outline-secondary{% endif %}">
+          {{ cat_label }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {% for article in articles %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card card-custom h-100 p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-success-subtle text-success rounded-pill small">{{ article.get_category_display }}</span>
+            <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> {{ article.read_time_minutes }} min read</small>
+          </div>
+
+          <h5 class="fw-bold mb-2">
+            <a href="{% url 'dashboard:knowledge_detail' article.slug %}" class="text-main text-decoration-none">
+              {{ article.title }}
+            </a>
+          </h5>
+
+          <p class="small text-muted mb-4 flex-grow-1 leading-relaxed">
+            {{ article.summary }}
+          </p>
+
+          <div class="border-top pt-3 d-flex justify-content-between align-items-center small text-muted">
+            <span>By {{ article.author_name }}</span>
+            <a href="{% url 'dashboard:knowledge_detail' article.slug %}" class="fw-bold text-success text-decoration-none">
+              Read Article &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-center py-5 text-muted">
+        <i class="fa-solid fa-book-open fs-1 text-success opacity-50 mb-3"></i>
+        <h5>No Articles Found</h5>
+        <p class="small">Check back soon for new agricultural research papers and guides.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Sign In - Smart Crop Advisor AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card card-custom p-4 p-md-5 border-0 shadow-lg">
+        <div class="text-center mb-4">
+          <div class="brand-icon-box mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.4rem;">
+            <i class="fa-solid fa-seedling"></i>
+          </div>
+          <h3 class="fw-bold mb-1">Welcome Back</h3>
+          <p class="text-muted small">Sign in to your Smart Crop Advisor AI portal</p>
+        </div>
+
+        <form method="post" action="{% url 'accounts:login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger p-2 small mb-3">
+              {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Username or Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-body border-end-0 text-muted"><i class="fa-regular fa-user"></i></span>
+              {{ form.username }}
+            </div>
+            {% if form.username.errors %}
+              <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold small">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-body border-end-0 text-muted"><i class="fa-solid fa-lock"></i></span>
+              {{ form.password }}
+            </div>
+            {% if form.password.errors %}
+              <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-brand w-100 py-2 mb-3">
+            <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In to Farm Dashboard
+          </button>
+        </form>
+
+        <div class="text-center small text-muted pt-3 border-top">
+          Don't have an account yet? <a href="{% url 'accounts:register' %}" class="text-success fw-bold">Register free here</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

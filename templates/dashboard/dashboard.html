@@ -1,0 +1,364 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Farm Dashboard - Smart Crop Advisor AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+  <!-- Top Welcome Ribbon -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">
+        Welcome back, <span class="text-success">{{ user.first_name|default:user.username }}</span>! 👋
+      </h3>
+      <p class="text-muted small mb-0">
+        <i class="fa-solid fa-location-dot text-danger me-1"></i>
+        <span>Location: <strong>{{ profile.farm_location|default:"Farm Location Unset" }}</strong></span>
+        <span class="mx-2">•</span>
+        <span>Soil Type: <strong>{{ profile.get_primary_soil_type_display|default:"Alluvial" }}</strong></span>
+        <span class="mx-2">•</span>
+        <span>Holding: <strong>{{ profile.farm_size_acres }} Acres</strong></span>
+      </p>
+    </div>
+
+    <!-- Quick Action Launchers -->
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'crops:recommend' %}" class="btn btn-brand btn-sm">
+        <i class="fa-solid fa-plus me-1"></i> New Recommendation
+      </a>
+      <a href="{% url 'soil:analyze' %}" class="btn btn-brand-outline btn-sm">
+        <i class="fa-solid fa-flask me-1"></i> Test Soil
+      </a>
+      <a href="{% url 'disease:detect' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+        <i class="fa-solid fa-virus me-1"></i> Scan Leaf
+      </a>
+    </div>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="fa-solid fa-wheat-awn"></i>
+        </div>
+        <div>
+          <span class="text-muted small fw-medium">Crop Advisories</span>
+          <h3 class="fw-bold mb-0">{{ total_crop_recs }}</h3>
+          <small class="text-success" style="font-size: 0.72rem;">ICAR Multi-Factor Model</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <i class="fa-solid fa-flask"></i>
+        </div>
+        <div>
+          <span class="text-muted small fw-medium">Soil Health Tests</span>
+          <h3 class="fw-bold mb-0">{{ total_soil_tests }}</h3>
+          <small class="text-primary" style="font-size: 0.72rem;">NPK + pH Diagnostics</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="fa-solid fa-virus"></i>
+        </div>
+        <div>
+          <span class="text-muted small fw-medium">Disease Screenings</span>
+          <h3 class="fw-bold mb-0">{{ total_disease_checks }}</h3>
+          <small class="text-purple" style="font-size: 0.72rem; color: #7c3aed;">Leaf Pathology Scanner</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <i class="fa-solid fa-vial-circle-check"></i>
+        </div>
+        <div>
+          <span class="text-muted small fw-medium">Fertilizer Plans</span>
+          <h3 class="fw-bold mb-0">{{ total_fertilizer_plans }}</h3>
+          <small class="text-warning" style="font-size: 0.72rem;">Balanced Split Doses</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather Summary & Quick Advisories Widget -->
+  <div class="row g-4 mb-4">
+    <!-- Weather Card -->
+    <div class="col-lg-6">
+      <div class="card card-custom h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-cloud-sun text-info"></i>
+            <span>Agro-Meteorological Summary: {{ weather.city }}</span>
+          </h6>
+          <a href="{% url 'weather:weather' %}" class="small text-success text-decoration-none">Details &rarr;</a>
+        </div>
+
+        {% if weather.success %}
+          <div class="d-flex align-items-center justify-content-between p-3 rounded-4 bg-body-tertiary mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <img src="{{ weather.icon_url }}" alt="Weather Icon" style="width: 54px; height: 54px;">
+              <div>
+                <h3 class="fw-bold mb-0">{{ weather.temperature }}°C</h3>
+                <span class="text-muted small">{{ weather.condition }}</span>
+              </div>
+            </div>
+            <div class="text-end small">
+              <div class="text-muted">Humidity: <strong>{{ weather.humidity }}%</strong></div>
+              <div class="text-muted">Wind: <strong>{{ weather.wind_speed }} km/h</strong></div>
+              <div class="text-muted">Precipitation: <strong>{{ weather.rainfall }} mm</strong></div>
+            </div>
+          </div>
+
+          <div class="row g-2 text-center small">
+            <div class="col-6">
+              <div class="p-2 rounded bg-body border">
+                <span class="badge bg-{{ weather.advisory.spray_badge }}-subtle text-{{ weather.advisory.spray_badge }} mb-1">
+                  {{ weather.advisory.spray_status }}
+                </span>
+                <p class="mb-0 text-muted" style="font-size: 0.72rem;">{{ weather.advisory.spray_advice|truncatewords:10 }}</p>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-2 rounded bg-body border">
+                <span class="badge bg-{{ weather.advisory.pest_badge }}-subtle text-{{ weather.advisory.pest_badge }} mb-1">
+                  {{ weather.advisory.pest_risk }}
+                </span>
+                <p class="mb-0 text-muted" style="font-size: 0.72rem;">{{ weather.advisory.pest_advice|truncatewords:10 }}</p>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="p-3 rounded-3 bg-light-subtle text-center">
+            <i class="fa-solid fa-cloud text-muted fs-3 mb-2"></i>
+            <p class="small text-muted mb-2">{{ weather.error_message }}</p>
+            <a href="{% url 'weather:weather' %}" class="btn btn-brand btn-sm">Configure Weather Search</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Quick Action Launchpad -->
+    <div class="col-lg-6">
+      <div class="card card-custom h-100 p-4">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-success"></i>
+          <span>Precision Farm Toolkit</span>
+        </h6>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <a href="{% url 'crops:recommend' %}" class="card p-3 h-100 text-decoration-none border rounded-3 bg-body hover-shadow">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="fa-solid fa-seedling text-success fs-5"></i>
+                <span class="fw-bold text-main small">Crop Advisor</span>
+              </div>
+              <p class="text-muted mb-0" style="font-size: 0.72rem;">Find optimal crops based on NPK & rain.</p>
+            </a>
+          </div>
+
+          <div class="col-6">
+            <a href="{% url 'soil:analyze' %}" class="card p-3 h-100 text-decoration-none border rounded-3 bg-body hover-shadow">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="fa-solid fa-flask text-primary fs-5"></i>
+                <span class="fw-bold text-main small">Soil Diagnostics</span>
+              </div>
+              <p class="text-muted mb-0" style="font-size: 0.72rem;">Health index & amendment plans.</p>
+            </a>
+          </div>
+
+          <div class="col-6">
+            <a href="{% url 'fertilizer:calculate' %}" class="card p-3 h-100 text-decoration-none border rounded-3 bg-body hover-shadow">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="fa-solid fa-vial-circle-check text-warning fs-5"></i>
+                <span class="fw-bold text-main small">Fertilizer Guide</span>
+              </div>
+              <p class="text-muted mb-0" style="font-size: 0.72rem;">Stage-by-stage NPK split doses.</p>
+            </a>
+          </div>
+
+          <div class="col-6">
+            <a href="{% url 'chatbot:chat_page' %}" class="card p-3 h-100 text-decoration-none border rounded-3 bg-body hover-shadow">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="fa-solid fa-robot text-success fs-5"></i>
+                <span class="fw-bold text-main small">AI Agronomist</span>
+              </div>
+              <p class="text-muted mb-0" style="font-size: 0.72rem;">Consult on IPM, sprays & sowing.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Crop Recommendations Table -->
+  <div class="card card-custom p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-success"></i>
+        <span>Recent Crop Recommendations</span>
+      </h6>
+      <a href="{% url 'crops:history' %}" class="small text-success text-decoration-none">View All History &rarr;</a>
+    </div>
+
+    {% if recent_crop_recs %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr class="small text-muted">
+              <th>Crop Recommended</th>
+              <th>Suitability Score</th>
+              <th>Soil Texture</th>
+              <th>Location</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in recent_crop_recs %}
+              <tr>
+                <td>
+                  <strong class="text-success">{{ rec.recommended_crop }}</strong>
+                </td>
+                <td>
+                  <span class="badge bg-success-subtle text-success px-2 py-1 rounded-pill">
+                    {{ rec.confidence_score }}% Match
+                  </span>
+                </td>
+                <td class="small">{{ rec.soil_type|capfirst }}</td>
+                <td class="small text-muted">{{ rec.location }}</td>
+                <td class="small text-muted">{{ rec.created_at|date:"M d, Y" }}</td>
+                <td>
+                  <a href="{% url 'crops:result' rec.pk %}" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1">
+                    View Advisory
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-4 text-muted">
+        <i class="fa-solid fa-seedling fs-2 text-success opacity-50 mb-2"></i>
+        <p class="small mb-2">No crop recommendations generated yet.</p>
+        <a href="{% url 'crops:recommend' %}" class="btn btn-brand btn-sm">Get First Recommendation</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Recent Diagnostics: Soil & Disease Split -->
+  <div class="row g-4 mb-4">
+    <!-- Soil Tests -->
+    <div class="col-lg-6">
+      <div class="card card-custom h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-flask text-primary"></i>
+            <span>Recent Soil Analyses</span>
+          </h6>
+          <a href="{% url 'soil:history' %}" class="small text-primary text-decoration-none">All Tests &rarr;</a>
+        </div>
+
+        {% if recent_soil_tests %}
+          <div class="list-group list-group-flush">
+            {% for test in recent_soil_tests %}
+              <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center bg-transparent border-bottom">
+                <div>
+                  <h6 class="mb-0 fw-semibold fs-6">{{ test.sample_name }}</h6>
+                  <small class="text-muted">pH: {{ test.ph }} | NPK: {{ test.nitrogen|floatformat:0 }}:{{ test.phosphorus|floatformat:0 }}:{{ test.potassium|floatformat:0 }}</small>
+                </div>
+                <div class="text-end">
+                  <span class="badge bg-primary px-2 py-1 rounded-pill">{{ test.soil_health_score }} / 100</span>
+                  <a href="{% url 'soil:result' test.pk %}" class="d-block small text-primary mt-1">Report &rarr;</a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <p class="small mb-2">No soil samples analyzed yet.</p>
+            <a href="{% url 'soil:analyze' %}" class="btn btn-outline-primary btn-sm">Run Soil Analysis</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Disease Screenings -->
+    <div class="col-lg-6">
+      <div class="card card-custom h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-virus text-danger"></i>
+            <span>Recent Disease Detections</span>
+          </h6>
+          <a href="{% url 'disease:history' %}" class="small text-danger text-decoration-none">All Scans &rarr;</a>
+        </div>
+
+        {% if recent_disease_checks %}
+          <div class="list-group list-group-flush">
+            {% for check in recent_disease_checks %}
+              <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center bg-transparent border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                  <img src="{{ check.image.url }}" class="rounded-3" style="width: 42px; height: 42px; object-fit: cover;" alt="Leaf">
+                  <div>
+                    <h6 class="mb-0 fw-semibold fs-6">{{ check.detected_disease }}</h6>
+                    <small class="text-muted">{{ check.get_crop_name_display }} • {{ check.created_at|date:"M d" }}</small>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <span class="badge {% if check.is_healthy %}bg-success{% else %}bg-danger{% endif %} px-2 py-1 rounded-pill">
+                    {{ check.confidence_score }}%
+                  </span>
+                  <a href="{% url 'disease:result' check.pk %}" class="d-block small text-danger mt-1">Rx &rarr;</a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <p class="small mb-2">No leaf images scanned yet.</p>
+            <a href="{% url 'disease:detect' %}" class="btn btn-outline-danger btn-sm">Scan a Leaf</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Chatbot Consultations -->
+  <div class="card card-custom p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-comments text-success"></i>
+        <span>Recent Agronomic Consultations</span>
+      </h6>
+      <a href="{% url 'chatbot:chat_page' %}" class="btn btn-brand btn-sm">
+        <i class="fa-solid fa-message me-1"></i> Open Chatbot
+      </a>
+    </div>
+
+    {% if recent_chats %}
+      <div class="row g-2">
+        {% for chat in recent_chats %}
+          <div class="col-md-6 col-lg-3">
+            <a href="{% url 'chatbot:chat_page' %}" class="card p-3 h-100 text-decoration-none border rounded-3 bg-body-tertiary">
+              <span class="fw-bold small text-truncate d-block mb-1">{{ chat.title }}</span>
+              <small class="text-muted" style="font-size: 0.72rem;">{{ chat.updated_at|timesince }} ago</small>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted small mb-0">No past conversations. Click "Open Chatbot" or use the floating assistant on the bottom-right to begin.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Crop Disease Detection Scanner - Smart Crop Advisor AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">
+        <i class="fa-solid fa-virus text-danger me-2"></i>Crop Disease Leaf Scanner
+      </h3>
+      <p class="text-muted small mb-0">Upload leaf imagery for AI botanical pathology screening and prescriptions</p>
+    </div>
+    <a href="{% url 'disease:history' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="fa-solid fa-clock-rotate-left me-1"></i> Diagnostic History
+    </a>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+      <div class="card card-custom p-4 p-md-5">
+        <form method="post" action="{% url 'disease:detect' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger p-2 small mb-3">
+              {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <!-- Crop Selection -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold small">Host Crop Species <span class="text-danger">*</span></label>
+            {{ form.crop_name }}
+            <div class="form-text small">{{ form.crop_name.help_text }}</div>
+            {% if form.crop_name.errors %}<div class="text-danger small">{{ form.crop_name.errors.0 }}</div>{% endif %}
+          </div>
+
+          <!-- Drag and Drop Image Box -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold small">Leaf Image Sample <span class="text-danger">*</span></label>
+            
+            <div class="leaf-dropzone" id="leafDropzone">
+              <div id="dropzonePrompt">
+                <i class="fa-solid fa-cloud-arrow-up fs-1 text-success mb-3"></i>
+                <h6 class="fw-bold mb-1">Click to browse or drag & drop leaf photo here</h6>
+                <p class="small text-muted mb-0">Supports JPEG, PNG, WEBP (Max file size: 5 MB)</p>
+              </div>
+
+              <!-- Preview container -->
+              <div class="preview-img-container" id="previewContainer">
+                <img id="previewImage" src="#" alt="Leaf Preview">
+                <div class="mt-2 text-center">
+                  <span class="badge bg-success-subtle text-success small py-1 px-2 rounded-pill">
+                    <i class="fa-solid fa-check me-1"></i> Ready for Analysis
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hidden actual file input -->
+            <div class="d-none">
+              {{ form.image }}
+            </div>
+            {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>{% endif %}
+          </div>
+
+          <!-- Submit Button -->
+          <div class="border-top pt-4">
+            <button type="submit" class="btn btn-brand btn-lg w-100 py-3 shadow">
+              <i class="fa-solid fa-microscope me-2"></i> Scan Leaf & Diagnose Pathogens
+            </button>
+            <p class="text-muted text-center small mt-2 mb-0" style="font-size: 0.75rem;">
+              Demonstration Heuristic Vision Engine calibrated on 15+ agricultural plant pathology profiles.
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Instructions Column -->
+    <div class="col-lg-4">
+      <div class="card card-custom p-4 mb-3">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-camera text-success"></i>
+          <span>Photography Tips for Best Accuracy</span>
+        </h6>
+        <ul class="small text-muted ps-3 d-flex flex-column gap-2 mb-0">
+          <li>Take the photo in bright, natural daylight. Avoid harsh shadows or strong flash reflections.</li>
+          <li>Focus closely on the symptomatic leaf portion (showing lesions, yellowing, or fungal pustules).</li>
+          <li>Ensure the leaf is in focus and fills at least 60% of the camera frame.</li>
+          <li>Single-leaf shots against a neutral background produce highest diagnostic precision.</li>
+        </ul>
+      </div>
+
+      <div class="card card-custom p-4 bg-body-tertiary border-0">
+        <div class="d-flex align-items-center gap-2 text-primary fw-bold small mb-2">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Integrated Pest Management (IPM)</span>
+        </div>
+        <p class="small text-muted mb-0">
+          All diagnostic results provide both certified organic biological controls (*Trichoderma*, *Neem*, *Pseudomonas*) and targeted chemical fungicides for emergency knockdown.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Edit Farm Profile - Smart Crop Advisor AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Edit Farm Profile</h3>
+      <p class="text-muted small mb-0">Update your land acreage, soil type, and personal details</p>
+    </div>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="fa-solid fa-arrow-left me-1"></i> Back to Profile
+    </a>
+  </div>
+
+  <div class="card card-custom p-4 p-md-5 max-w-800">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <h5 class="fw-bold mb-3 text-success">Personal Information</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold small">First Name</label>
+          {{ form.first_name }}
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold small">Last Name</label>
+          {{ form.last_name }}
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold small">Email Address</label>
+          {{ form.email }}
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold small">Contact Phone Number</label>
+          {{ form.phone_number }}
+        </div>
+      </div>
+
+      <h5 class="fw-bold mb-3 text-success border-top pt-3">Farmland Baseline</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold small">Farm Location / Region</label>
+          {{ form.farm_location }}
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold small">Farm Size (Acres)</label>
+          {{ form.farm_size_acres }}
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold small">Primary Soil Texture</label>
+          {{ form.primary_soil_type }}
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label fw-semibold small">Farming Experience (Years)</label>
+          {{ form.experience_years }}
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold small">Farm Bio & Notes</label>
+          {{ form.bio }}
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-brand px-4">
+          <i class="fa-solid fa-floppy-disk me-1"></i> Save Profile Changes
+        </button>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

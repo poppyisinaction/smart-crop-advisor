@@ -1,0 +1,150 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Soil Health Diagnostics - Smart Crop Advisor AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">
+        <i class="fa-solid fa-flask text-primary me-2"></i>Soil Health & Fertility Diagnostics
+      </h3>
+      <p class="text-muted small mb-0">Assess macro-nutrients, soil acidity/alkalinity, and organic carbon</p>
+    </div>
+    <a href="{% url 'soil:history' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="fa-solid fa-clock-rotate-left me-1"></i> View Past Soil Tests
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card card-custom p-4 p-md-5">
+        <form method="post" action="{% url 'soil:analyze' %}">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger p-2 small mb-3">
+              {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <!-- Plot Details -->
+          <div class="mb-4">
+            <h6 class="fw-bold text-primary text-uppercase small" style="letter-spacing: 0.05em;">
+              1. Sample Origin & Texture
+            </h6>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">Sample / Plot Name</label>
+                {{ form.sample_name }}
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">Location / District</label>
+                {{ form.location }}
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold small">Soil Texture Classification</label>
+                {{ form.soil_type }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab Nutrient Measured Values -->
+          <div class="mb-4 border-top pt-3">
+            <h6 class="fw-bold text-primary text-uppercase small" style="letter-spacing: 0.05em;">
+              2. Laboratory Nutrient Assays
+            </h6>
+            <div class="row g-3">
+              <div class="col-sm-6 col-md-4">
+                <label class="form-label fw-semibold small">Available Nitrogen (N)</label>
+                {{ form.nitrogen }}
+                <div class="form-text small">kg/ha (Alkaline KMnO4 test)</div>
+                {% if form.nitrogen.errors %}<div class="text-danger small">{{ form.nitrogen.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="col-sm-6 col-md-4">
+                <label class="form-label fw-semibold small">Available Phosphorus (P)</label>
+                {{ form.phosphorus }}
+                <div class="form-text small">kg/ha (Olsen / Bray method)</div>
+                {% if form.phosphorus.errors %}<div class="text-danger small">{{ form.phosphorus.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="col-sm-6 col-md-4">
+                <label class="form-label fw-semibold small">Available Potassium (K)</label>
+                {{ form.potassium }}
+                <div class="form-text small">kg/ha (Ammonium Acetate)</div>
+                {% if form.potassium.errors %}<div class="text-danger small">{{ form.potassium.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Chemical Reaction & Organic Matter -->
+          <div class="mb-4 border-top pt-3">
+            <h6 class="fw-bold text-primary text-uppercase small" style="letter-spacing: 0.05em;">
+              3. Soil Chemical Balance & Biology
+            </h6>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">Soil Reaction (pH)</label>
+                {{ form.ph }}
+                <div class="form-text small">Standard 1:2.5 soil-water suspension</div>
+                {% if form.ph.errors %}<div class="text-danger small">{{ form.ph.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">Soil Organic Carbon (SOC %)</label>
+                {{ form.organic_carbon }}
+                <div class="form-text small">Walkley-Black titration (%)</div>
+                {% if form.organic_carbon.errors %}<div class="text-danger small">{{ form.organic_carbon.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="border-top pt-4">
+            <button type="submit" class="btn btn-brand btn-lg w-100 py-3 shadow">
+              <i class="fa-solid fa-chart-pie me-2"></i> Compute Soil Health Index & Amendments
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card card-custom p-4 mb-3">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-circle-info text-primary"></i>
+          <span>Nutrient Critical Limits</span>
+        </h6>
+        <div class="small text-muted d-flex flex-column gap-2">
+          <div class="p-2 rounded bg-body-tertiary">
+            <strong class="text-main d-block">Nitrogen (N):</strong>
+            <span class="text-danger">Low:</span> < 280 kg/ha<br>
+            <span class="text-success">Medium:</span> 280 - 450 kg/ha<br>
+            <span class="text-primary">High:</span> > 450 kg/ha
+          </div>
+
+          <div class="p-2 rounded bg-body-tertiary">
+            <strong class="text-main d-block">Phosphorus (P):</strong>
+            <span class="text-danger">Low:</span> < 15 kg/ha<br>
+            <span class="text-success">Medium:</span> 15 - 25 kg/ha<br>
+            <span class="text-primary">High:</span> > 25 kg/ha
+          </div>
+
+          <div class="p-2 rounded bg-body-tertiary">
+            <strong class="text-main d-block">Potassium (K):</strong>
+            <span class="text-danger">Low:</span> < 120 kg/ha<br>
+            <span class="text-success">Medium:</span> 120 - 280 kg/ha<br>
+            <span class="text-primary">High:</span> > 280 kg/ha
+          </div>
+
+          <div class="p-2 rounded bg-body-tertiary">
+            <strong class="text-main d-block">Soil Organic Carbon (SOC):</strong>
+            <span class="text-danger">Poor:</span> < 0.5%<br>
+            <span class="text-success">Optimum:</span> > 0.75%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

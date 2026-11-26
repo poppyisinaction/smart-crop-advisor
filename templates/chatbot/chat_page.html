@@ -1,0 +1,231 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Dedicated AI Agronomist - Smart Crop Advisor AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0 h-100 d-flex flex-column">
+  <!-- Top Bar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h3 class="fw-bold mb-0">
+        <i class="fa-solid fa-robot text-success me-2"></i>AI Agronomist Consultation Studio
+      </h3>
+      <small class="text-muted">Interactive agronomy reasoning, integrated pest management, and soil advice</small>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-danger btn-sm" id="fullChatClear">
+        <i class="fa-solid fa-trash-can me-1"></i> Clear Conversation
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-4 flex-grow-1">
+    <!-- Main Chat Window (Large) -->
+    <div class="col-lg-9 d-flex flex-column" style="min-height: 600px;">
+      <div class="card card-custom flex-grow-1 d-flex flex-column shadow-sm overflow-hidden border">
+        <!-- Chat Header -->
+        <div class="p-3 border-bottom bg-body-tertiary d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <div class="bg-success text-white rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+              <i class="fa-solid fa-seedling"></i>
+            </div>
+            <div>
+              <h6 class="mb-0 fw-bold" id="fullChatTitle">{{ conversation.title }}</h6>
+              <small class="text-success" style="font-size: 0.72rem;">
+                <i class="fa-solid fa-circle fa-2xs me-1"></i>
+                {% if AI_CHATBOT_READY %}Live LLM Engine Active{% else %}Agronomic Expert Engine Active{% endif %}
+              </small>
+            </div>
+          </div>
+          <span class="badge bg-secondary-subtle text-dark rounded-pill small">Context Memory Enabled</span>
+        </div>
+
+        <!-- Scrollable Message Body -->
+        <div class="flex-grow-1 p-4 overflow-y-auto d-flex flex-column gap-3 bg-alt" id="fullChatMessages" style="max-height: 540px;">
+          {% for msg in chat_messages %}
+            <div class="chat-bubble {{ msg.sender }}">
+              {{ msg.content|linebreaks }}
+            </div>
+          {% empty %}
+            <div class="chat-bubble ai">
+              👋 <strong>Greetings Farmer!</strong> I am your dedicated Smart Crop Advisor AI. You can consult me on crop rotation sequences, emergency pest management, organic manure recipes, irrigation scheduling, or government agriculture schemes. What field challenge can I assist you with today?
+            </div>
+          {% endfor %}
+
+          <!-- Typing Indicator -->
+          <div class="typing-indicator d-none" id="fullChatTyping">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="p-3 border-top bg-body">
+          <div class="input-group">
+            <input type="text" class="form-control" id="fullChatInput" placeholder="Ask about crop varieties, pest controls, fertilizer splits..." autocomplete="off">
+            <button class="btn btn-brand px-4" type="button" id="fullChatSend">
+              <i class="fa-solid fa-paper-plane me-1"></i> Send
+            </button>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-2 px-1 text-muted" style="font-size: 0.72rem;">
+            <span>Press <strong>Enter</strong> to send. Always verify critical chemical applications with local Krishi Vigyan Kendra (KVK).</span>
+            <span class="text-success"><i class="fa-solid fa-shield-halved me-1"></i> Session Persisted in Database</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Quick Inquiries & Suggestions -->
+    <div class="col-lg-3">
+      <div class="card card-custom p-4 mb-3">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-success"></i>
+          <span>Sample Questions</span>
+        </h6>
+        <div class="d-flex flex-column gap-2">
+          <button class="btn btn-sm btn-outline-secondary text-start py-2 prompt-btn" data-query="What is the ideal crop rotation after harvesting monsoon Paddy?">
+            🌾 Crop rotation after Paddy?
+          </button>
+          <button class="btn btn-sm btn-outline-secondary text-start py-2 prompt-btn" data-query="How do I cure strongly acidic soil with a pH of 5.4?">
+            🔬 Curing acidic soil (pH 5.4)?
+          </button>
+          <button class="btn btn-sm btn-outline-secondary text-start py-2 prompt-btn" data-query="What is the recommended organic spray for whitefly and aphids in tomato?">
+            🐛 Organic spray for whitefly?
+          </button>
+          <button class="btn btn-sm btn-outline-secondary text-start py-2 prompt-btn" data-query="Explain the 4R fertilizer stewardship principles for wheat cultivation.">
+            🧪 4R fertilizer rules for wheat?
+          </button>
+          <button class="btn btn-sm btn-outline-secondary text-start py-2 prompt-btn" data-query="When should I irrigate wheat at the critical Crown Root Initiation (CRI) stage?">
+            💧 Wheat CRI irrigation stage?
+          </button>
+        </div>
+      </div>
+
+      <div class="card card-custom p-4 bg-body-tertiary border-0">
+        <h6 class="fw-bold mb-2 small text-main">Conversational Context</h6>
+        <p class="small text-muted mb-0 leading-relaxed">
+          The chatbot retains conversation history to provide contextual follow-ups. You can ask "Tell me more about the dosage" or "What are biological alternatives to that?"
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const chatInput = document.getElementById('fullChatInput');
+  const chatSend = document.getElementById('fullChatSend');
+  const chatMessages = document.getElementById('fullChatMessages');
+  const chatTyping = document.getElementById('fullChatTyping');
+  const clearBtn = document.getElementById('fullChatClear');
+  const promptBtns = document.querySelectorAll('.prompt-btn');
+
+  function scrollToBottom() {
+    if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  scrollToBottom();
+
+  if (chatSend && chatInput) {
+    chatSend.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  }
+
+  promptBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const q = btn.getAttribute('data-query');
+      if (chatInput) {
+        chatInput.value = q;
+        sendMessage();
+      }
+    });
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', async () => {
+      if (!confirm('Clear all conversation history?')) return;
+      try {
+        const csrftoken = getCookie('csrftoken');
+        const res = await fetch('/chatbot/api/clear/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrftoken, 'Content-Type': 'application/json' }
+        });
+        if (res.ok) {
+          chatMessages.innerHTML = `
+            <div class="chat-bubble ai">
+              👋 Conversation cleared. What new agricultural topic would you like to explore?
+            </div>
+          `;
+          document.getElementById('fullChatTitle').innerText = 'Agronomy Advisory Session';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  }
+
+  async function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    appendBubble('user', text);
+    chatInput.value = '';
+    scrollToBottom();
+
+    if (chatTyping) chatTyping.classList.remove('d-none');
+    scrollToBottom();
+
+    try {
+      const csrftoken = getCookie('csrftoken');
+      const response = await fetch('/chatbot/api/send/', {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': csrftoken,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message: text })
+      });
+
+      const data = await response.json();
+      if (chatTyping) chatTyping.classList.add('d-none');
+
+      if (data.status === 'success') {
+        appendBubble('ai', data.reply);
+        if (data.conversation_title) {
+          document.getElementById('fullChatTitle').innerText = data.conversation_title;
+        }
+      } else {
+        appendBubble('ai', "I encountered an issue processing your query. Please rephrase or ask another farming question.");
+      }
+    } catch (err) {
+      if (chatTyping) chatTyping.classList.add('d-none');
+      appendBubble('ai', "Error connecting to AI service. Please check your network connection.");
+    }
+
+    scrollToBottom();
+  }
+
+  function appendBubble(sender, content) {
+    const bubble = document.createElement('div');
+    bubble.className = `chat-bubble ${sender}`;
+
+    let formatted = content
+      .replace(/\n\n/g, '<br><br>')
+      .replace(/\n/g, '<br>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+    bubble.innerHTML = formatted;
+    chatMessages.appendChild(bubble);
+  }
+});
+</script>
+{% endblock %}

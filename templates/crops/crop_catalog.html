@@ -1,0 +1,63 @@
+{% extends 'base/dashboard_base.html' %}
+
+{% block title %}Crop Information Catalog - Smart Crop Advisor AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Crop Encyclopedia & Benchmark Library</h3>
+      <p class="text-muted small mb-0">Agronomic profiles, water requirements, and optimal envelopes for major crops</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'crops:catalog' %}" class="btn btn-sm {% if not current_category %}btn-brand{% else %}btn-outline-secondary{% endif %}">All</a>
+      {% for cat_val, cat_label in categories %}
+        <a href="?category={{ cat_val }}" class="btn btn-sm {% if current_category == cat_val %}btn-brand{% else %}btn-outline-secondary{% endif %}">
+          {{ cat_label }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {% for crop in crops %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card card-custom h-100 p-4">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h5 class="fw-bold mb-0 text-success">{{ crop.name }}</h5>
+              <small class="text-muted fst-italic">{{ crop.scientific_name }}</small>
+            </div>
+            <span class="badge bg-success-subtle text-success rounded-pill small">{{ crop.get_category_display }}</span>
+          </div>
+
+          <p class="small text-muted mb-3">{{ crop.description|truncatewords:20 }}</p>
+
+          <div class="border-top pt-2 small text-muted d-flex flex-column gap-1 mb-3">
+            <div class="d-flex justify-content-between">
+              <span>Optimal Temp:</span>
+              <strong>{{ crop.optimal_temp }}°C</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span>Duration:</span>
+              <strong>{{ crop.growth_duration_days }} Days</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span>Optimal Rainfall:</span>
+              <strong>{{ crop.optimal_rainfall }} mm</strong>
+            </div>
+          </div>
+
+          <a href="{% url 'crops:detail' crop.name %}" class="btn btn-outline-success btn-sm w-100 mt-auto">
+            View Full Agronomic Profile &rarr;
+          </a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-center py-5 text-muted">
+        <p>No crops listed in this category yet.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

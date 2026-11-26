@@ -1,0 +1,87 @@
+{% extends 'base/base.html' %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <!-- Sidebar Navigation -->
+  <aside class="dashboard-sidebar">
+    <div class="d-flex align-items-center gap-2 mb-4 px-2">
+      <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; font-weight: 700;">
+        {{ user.first_name|default:user.username|slice:":1"|upper }}
+      </div>
+      <div class="overflow-hidden">
+        <h6 class="mb-0 text-truncate fw-bold">{{ user.get_full_name|default:user.username }}</h6>
+        <small class="text-muted text-truncate d-block" style="font-size: 0.78rem;">
+          {{ user.profile.farm_location|default:"Farmer Portal" }}
+        </small>
+      </div>
+    </div>
+
+    <div class="text-uppercase text-muted fw-bold px-3 mb-2" style="font-size: 0.68rem; letter-spacing: 0.05em;">
+      Farm Operations
+    </div>
+
+    <nav class="nav flex-column mb-4">
+      <a class="sidebar-nav-link {% if request.resolver_match.url_name == 'user_dashboard' %}active{% endif %}" href="{% url 'dashboard:user_dashboard' %}">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.resolver_match.app_name == 'crops' and 'recommend' in request.path %}active{% endif %}" href="{% url 'crops:recommend' %}">
+        <i class="fa-solid fa-wheat-awn text-success"></i>
+        <span>Crop Advisor</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.resolver_match.app_name == 'soil' and 'analyze' in request.path %}active{% endif %}" href="{% url 'soil:analyze' %}">
+        <i class="fa-solid fa-flask text-primary"></i>
+        <span>Soil Health</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.resolver_match.app_name == 'fertilizer' and 'calculate' in request.path %}active{% endif %}" href="{% url 'fertilizer:calculate' %}">
+        <i class="fa-solid fa-vial-circle-check text-warning"></i>
+        <span>Fertilizer Guide</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.resolver_match.app_name == 'disease' and 'detect' in request.path %}active{% endif %}" href="{% url 'disease:detect' %}">
+        <i class="fa-solid fa-virus text-danger"></i>
+        <span>Disease Scanner</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.resolver_match.app_name == 'weather' %}active{% endif %}" href="{% url 'weather:weather' %}">
+        <i class="fa-solid fa-cloud-sun-rain text-info"></i>
+        <span>Weather Radar</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.resolver_match.app_name == 'chatbot' %}active{% endif %}" href="{% url 'chatbot:chat_page' %}">
+        <i class="fa-solid fa-robot text-success"></i>
+        <span>AI Agronomist</span>
+      </a>
+    </nav>
+
+    <div class="text-uppercase text-muted fw-bold px-3 mb-2" style="font-size: 0.68rem; letter-spacing: 0.05em;">
+      Archives & Profile
+    </div>
+
+    <nav class="nav flex-column mb-auto">
+      <a class="sidebar-nav-link {% if request.resolver_match.url_name == 'history' and request.resolver_match.app_name == 'crops' %}active{% endif %}" href="{% url 'crops:history' %}">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>Crop History</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.resolver_match.url_name == 'catalog' %}active{% endif %}" href="{% url 'crops:catalog' %}">
+        <i class="fa-solid fa-book-bookmark"></i>
+        <span>Crop Catalog</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.resolver_match.app_name == 'accounts' and 'profile' in request.path %}active{% endif %}" href="{% url 'accounts:profile' %}">
+        <i class="fa-solid fa-user-gear"></i>
+        <span>Farm Profile</span>
+      </a>
+    </nav>
+
+    <hr class="my-3 border-secondary opacity-25">
+
+    <div class="px-2">
+      <a href="{% url 'accounts:logout' %}" class="btn btn-outline-danger btn-sm w-100 rounded-pill">
+        <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Log Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Dashboard Content Surface -->
+  <section class="dashboard-content">
+    {% block dashboard_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}
